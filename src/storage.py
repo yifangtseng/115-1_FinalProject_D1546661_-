@@ -50,6 +50,8 @@ def read_data():
             for row in reader:
                 records.append(row)
 
+    except FileNotFoundError:
+        print("尚無歷史資料，請先選 1 接收 MQTT 資料。")
     except (OSError, csv.Error) as e:
         print("讀取失敗：", e)
 
