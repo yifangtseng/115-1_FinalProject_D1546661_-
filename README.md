@@ -1,41 +1,87 @@
-# PetCare｜寵物飲水與環境提醒
-ESP32 量測飲水容器的水位與室內環境，以 RGB 燈提醒照護者，並將紀錄送到 Dashboard 和電腦。
+# PetCare｜智慧寵物房間管家
 
-## 情境與使用者故事
-身為寵物照護者，我希望離開水盆時也能看到剩餘水量，回家後能查出何時缺水，因為只在經過時看一眼容易錯過補水時機。水位低於 30% 時亮紅燈。CO₂ 達 1000 ppm、溫度達 30 °C 或濕度達 75% 也會觸發提醒。這些是專題示範門檻。
+## 1. 專題介紹
 
-## 硬體與接線
-|元件與數量|元件腳位 → ESP32|供電與安裝|
-|---|---|---|
-|ESP32-WROOM-32 開發板 ×1|USB 接電腦；所有模組共地|USB 5 V，GPIO 3.3 V|
-|SCD41 模組 ×1|SDA → 21、SCL → 22|3.3 V、GND|
-|HC-SR04 ×1|Trig → 5、Echo 經分壓 → 18|5 V、GND；標準 5 V Echo 須降至 3.3 V，例如 Echo 至 GPIO 串 1 kΩ、GPIO 至地接 2 kΩ|
-|TDS 模組與探棒 ×1|類比輸出 → 34|依原圖使用支援 3.3 V 的模組；輸出不得超過 GPIO 電壓|
-|共陰 RGB LED ×1|R → 25、G → 26、B → 27，共陰 → GND|每色串 220 Ω，共 3 顆|
-|麵包板 ×1、杜邦線一組、USB 線 ×1、水杯 ×1|依圖連接|將超音波固定於杯口上方，探棒放入水中；固定件型式待實機確認|
+PetCare 是一套結合 ESP32、感測器、MQTT 與 Node-RED 的智慧寵物居住環境監測系統。
 
-![圖 1 系統與網路架構](docs/architecture.png)
+當飼主不在家時，可以透過 Dashboard 查看室內溫度、濕度、二氧化碳濃度、飲水水位及 TDS 估測值，並在感測數值超出設定門檻時提供文字與 LED 提醒。
 
-![圖 2 原始手繪裝置與腳位](docs/exploded_view.png)
+## 2. 專題動機
 
-圖 2 為原始接線草圖。HC-SR04 Echo 的分壓以接線表為準。
+飼主外出時，無法隨時掌握寵物的居住環境與飲水狀況。因此，希望利用物聯網技術建立一套即時監測系統，讓飼主能更方便地了解環境變化。
 
-## MQTT 規劃
-|Topic|方向|Payload 範例|QoS／Retain|
-|---|---|---|---|
-|D1546661/aita/esp32|板端 → Broker → Python、Node-RED|{"water":25,"status":"warning", …}|0／否|
-|D1546661/aita/esp32/control|指令發布者 → Broker → 板端|{"water":40}|0／否|
+## 3. 使用硬體
 
-[完整 JSON、單位與傳輸選擇](docs/topics.md)。每約 10 秒更新一次，離線期間沒有補傳。看到上次讀值時，應比對圖表時間。
+- ESP32 開發板
+- SCD41 二氧化碳、溫濕度感測器
+- HC-SR04 超音波感測器
+- TDS 感測器
+- RGB LED
+- 電阻
+- 麵包板
+- 杜邦線
 
-## 安裝與執行
-1. 在專案根目錄執行 `uv sync --locked`。若 Broker 需要登入，在本機環境設定 `MQTT_USER` 和 `MQTT_PASS`。
-2. 將 `esp32/wifi_config.example.py` 複製為 `esp32/wifi_config.py`，在副本填入連線資料。將副本及同目錄 main.py、scd.py、sensors.py 上傳至具備 umqtt.simple 的 MicroPython 板端根目錄，重開機。
-3. 在電腦執行 `uv run src/main.py`。選 1 並輸入正整數秒數（例如 60）接收資料；選 2 查閱 data/petcare.csv，選 3 顯示平均、最大與最小值。沒有板子也能操作選單。
-4. 啟動 Node-RED，在 Manage palette 安裝 node-red-dashboard，Import 匯入 node-red/flow.json。在 MQTT 節點的 Broker 設定填入帳密後 Deploy，開啟 http://localhost:1880/ui 。手機連同一個區域網路時，以電腦區網 IP 取代 localhost。
-5. 將感測器到水面的距離從 2 cm 增至 6 cm，觀察水位從 100% 降至 0%，核對板端 LED、Dashboard 與 CSV 時間。
+## 4. 使用技術
 
-## 已知限制與未來工作
-水位依杯型校正，TDS 僅供觀察趨勢。Wi-Fi 或 Broker 失聯時板端重試；SCD41 啟動失敗亮藍燈重試，執行中讀取例外發布 error。未來可加入離線指示與本地暫存。實機結果、班級與影片需由作者補入。
-## 參考資料與 AI 使用
-設計依據為課程期末專題規格、原始手繪圖與本專案程式。參考 [MicroPython ESP32](https://docs.micropython.org/en/latest/esp32/quickref.html)、[Paho Python](https://eclipse.dev/paho/files/paho.mqtt.python/html/)、[Node-RED Dashboard](https://flows.nodered.org/node/node-red-dashboard)。Codex 協助整理接線與文件、修改設定及例外處理並執行離線檢查。作者請依自己的實作填寫親自修改與驗證的項目。
+- Python
+- MicroPython
+- MQTT
+- Node-RED
+- Node-RED Dashboard
+- GitHub
+- uv
+
+## 5. 系統功能
+
+- 即時監測室內溫度與濕度。
+- 即時監測二氧化碳濃度。
+- 利用超音波感測器估算剩餘水位。
+- 利用 TDS 感測器估測水中總溶解固體。
+- 使用 RGB LED 顯示系統狀態。
+- 透過 MQTT 傳送感測資料。
+- 使用 Node-RED Dashboard 顯示儀表與歷史趨勢圖。
+- 根據感測數值顯示異常提醒。
+
+## 6. 系統架構
+
+ESP32 讀取各感測器的資料，進行資料整理與狀態判斷，再透過 Wi-Fi 將資料發布至 MQTT Broker。
+
+Node-RED 訂閱 MQTT Topic，接收並解析 JSON 資料，最後將感測數值顯示於 Dashboard。
+
+## 7. 環境提醒門檻
+
+| 感測項目 | 提醒條件 |
+|---|---|
+| 溫度 | 低於 25°C 或高於 30°C |
+| 濕度 | 低於 40% 或高於 75% |
+| 二氧化碳 | 大於等於 1000 ppm |
+| 水位 | 低於 30% |
+
+以上為專題示範門檻，並非寵物健康安全標準。TDS 數值也不能單獨作為飲水安全的判斷依據。
+
+## 8. 執行方式
+
+### ESP32
+
+1. 使用 Thonny 連接 ESP32。
+2. 將 esp32 資料夾中的三支 Python 程式上傳至 MicroPython 設備。
+3. 設定 Wi-Fi 與 MQTT 連線資訊。
+4. 執行 main.py。
+
+### Node-RED
+
+1. 啟動 Node-RED。
+2. 匯入 node-red/flow.json。
+3. 設定 MQTT Broker 連線資訊。
+4. 按下部署。
+5. 開啟 http://127.0.0.1:1880/ui 查看 Dashboard。
+
+## 9. 專題限制與未來展望
+
+目前系統以即時監測及環境提醒為主。未來可加入裝置離線通知、長期資料統計、遠端控制及自動補水等功能。
+
+## 10. AI 工具使用說明
+
+本專題使用 ChatGPT 協助發想專題主題、撰寫與解釋程式碼、排除錯誤、規劃 Node-RED 流程及整理專題簡報。
+
+硬體接線、程式執行、功能測試及 Dashboard 建置由本人實際操作完成。
