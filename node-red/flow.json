@@ -13,8 +13,8 @@
         "z": "cfeb8ab60af3ca32",
         "name": "",
         "topic": "D1546661/aita/esp32",
-        "qos": "2",
-        "datatype": "auto-detect",
+        "qos": "0",
+        "datatype": "utf8",
         "broker": "97c444e91e333f47",
         "nl": false,
         "rap": true,
@@ -24,26 +24,9 @@
         "y": 260,
         "wires": [
             [
-                "34f5ff03b76db0f7",
                 "8c2d0538254b8565"
             ]
         ]
-    },
-    {
-        "id": "34f5ff03b76db0f7",
-        "type": "debug",
-        "z": "cfeb8ab60af3ca32",
-        "name": "debug 1",
-        "active": true,
-        "tosidebar": true,
-        "console": false,
-        "tostatus": false,
-        "complete": "false",
-        "statusVal": "",
-        "statusType": "auto",
-        "x": 120,
-        "y": 200,
-        "wires": []
     },
     {
         "id": "f9690d2a29509636",
@@ -91,8 +74,7 @@
                 "75ea4e2fe227e25c",
                 "f2e3db4f32aca06a",
                 "b4c380c56d1514d5",
-                "d78ce48aeda1692d",
-                "60074f205d921df0"
+                "d78ce48aeda1692d"
             ]
         ]
     },
@@ -113,8 +95,7 @@
         "wires": [
             [
                 "f9690d2a29509636",
-                "1d41ba1c7c850331",
-                "b3f1320f161dc6ee"
+                "1d41ba1c7c850331"
             ]
         ]
     },
@@ -135,8 +116,7 @@
         "wires": [
             [
                 "f37bb67cba20cc44",
-                "ec802b1132f6b2bb",
-                "9ff392a6e56a2137"
+                "ec802b1132f6b2bb"
             ]
         ]
     },
@@ -257,39 +237,6 @@
         "wires": []
     },
     {
-        "id": "b3f1320f161dc6ee",
-        "type": "debug",
-        "z": "cfeb8ab60af3ca32",
-        "name": "debug 2",
-        "active": true,
-        "tosidebar": true,
-        "console": false,
-        "tostatus": false,
-        "complete": "payload",
-        "targetType": "msg",
-        "statusVal": "",
-        "statusType": "auto",
-        "x": 440,
-        "y": 20,
-        "wires": []
-    },
-    {
-        "id": "9ff392a6e56a2137",
-        "type": "debug",
-        "z": "cfeb8ab60af3ca32",
-        "name": "debug 3",
-        "active": true,
-        "tosidebar": true,
-        "console": false,
-        "tostatus": false,
-        "complete": "false",
-        "statusVal": "",
-        "statusType": "auto",
-        "x": 680,
-        "y": 60,
-        "wires": []
-    },
-    {
         "id": "7f4174dc060af02a",
         "type": "function",
         "z": "cfeb8ab60af3ca32",
@@ -305,27 +252,10 @@
         "y": 220,
         "wires": [
             [
-                "78b1768f0df23b32",
                 "e183c607ea53e443",
                 "aa7f5385c333d828"
             ]
         ]
-    },
-    {
-        "id": "78b1768f0df23b32",
-        "type": "debug",
-        "z": "cfeb8ab60af3ca32",
-        "name": "debug 4",
-        "active": true,
-        "tosidebar": true,
-        "console": false,
-        "tostatus": false,
-        "complete": "false",
-        "statusVal": "",
-        "statusType": "auto",
-        "x": 620,
-        "y": 180,
-        "wires": []
     },
     {
         "id": "75ea4e2fe227e25c",
@@ -342,9 +272,7 @@
         "x": 500,
         "y": 320,
         "wires": [
-            [
-                "45f6958b34b3d321"
-            ]
+            []
         ]
     },
     {
@@ -363,7 +291,6 @@
         "y": 420,
         "wires": [
             [
-                "923d8150cddfecaf",
                 "db35f1a5dec0e7a0",
                 "1a6bc08edfeecc33"
             ]
@@ -386,7 +313,6 @@
         "wires": [
             [
                 "9745511ca68bdeb9",
-                "596cbae25570cf26",
                 "09cead0b9857d9a3"
             ]
         ]
@@ -395,8 +321,8 @@
         "id": "d78ce48aeda1692d",
         "type": "function",
         "z": "cfeb8ab60af3ca32",
-        "name": "ststus",
-        "func": "let data = msg.payload;\nlet warning = [];\n\n// 溫度判斷\nif (data.temp == null) {\n    msg.temp = \"讀取錯誤\";\n}\nelse if (data.temp < 25) {\n    warning.push(\"溫度過低\");\n    msg.temp = \"溫度過低\";\n}\nelse if (data.temp > 30) {\n    warning.push(\"溫度過高\");\n    msg.temp = \"溫度過高\";\n}\nelse {\n    msg.temp = \"溫度正常\";\n}\n\n// 濕度判斷\nif (data.hum == null) {\n    msg.hum = \"讀取錯誤\";\n}\nelse if (data.hum < 40) {\n    warning.push(\"濕度過低\");\n    msg.hum = \"濕度過低\";\n}\nelse if (data.hum > 75) {\n    warning.push(\"濕度過高\");\n    msg.hum = \"濕度過高\";\n}\nelse {\n    msg.hum = \"濕度正常\";\n}\n\n// 二氧化碳判斷\nif (data.co2 == null) {\n    msg.co2 = \"讀取錯誤\";\n}\nelse if (data.co2 >= 1000) {\n    warning.push(\"二氧化碳濃度過高\");\n    msg.co2 = \"二氧化碳濃度過高\";\n}\nelse {\n    msg.co2 = \"二氧化碳濃度正常\";\n}\n\n// 水位判斷\nif (data.water == null) {\n    msg.water = \"讀取錯誤\";\n}\nelse if (data.water < 30) {\n    warning.push(\"水量不足\");\n    msg.water = \"水量不足\";\n}\nelse {\n    msg.water = \"水量充足\";\n}\n\n// 整體狀態\nif (data.status == \"error\" ||\n    data.temp == null ||\n    data.hum == null ||\n    data.co2 == null ||\n    data.water == null) {\n    msg.payload = \"感測器讀取錯誤\";\n}\nelse if (warning.length == 0) {\n    msg.payload = \"環境正常\";\n}\nelse {\n    msg.payload = warning.join(\"、\");\n}\n\nreturn msg;",
+        "name": "板端狀態",
+        "func": "const labels = {normal: \"正常\", warning: \"請檢查環境或水位\", error: \"感測讀取失敗\"};\nmsg.payload = labels[msg.payload.status] || \"未知狀態\";\nreturn msg;",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
@@ -407,7 +333,6 @@
         "y": 640,
         "wires": [
             [
-                "21d86709d49aaf4e",
                 "4ba54526b2d74a4c"
             ]
         ]
@@ -438,38 +363,6 @@
         "className": "",
         "x": 640,
         "y": 220,
-        "wires": []
-    },
-    {
-        "id": "45f6958b34b3d321",
-        "type": "debug",
-        "z": "cfeb8ab60af3ca32",
-        "name": "debug 5",
-        "active": true,
-        "tosidebar": true,
-        "console": false,
-        "tostatus": false,
-        "complete": "false",
-        "statusVal": "",
-        "statusType": "auto",
-        "x": 660,
-        "y": 320,
-        "wires": []
-    },
-    {
-        "id": "923d8150cddfecaf",
-        "type": "debug",
-        "z": "cfeb8ab60af3ca32",
-        "name": "debug 6",
-        "active": true,
-        "tosidebar": true,
-        "console": false,
-        "tostatus": false,
-        "complete": "false",
-        "statusVal": "",
-        "statusType": "auto",
-        "x": 640,
-        "y": 400,
         "wires": []
     },
     {
@@ -529,22 +422,6 @@
         "wires": []
     },
     {
-        "id": "596cbae25570cf26",
-        "type": "debug",
-        "z": "cfeb8ab60af3ca32",
-        "name": "debug 7",
-        "active": true,
-        "tosidebar": true,
-        "console": false,
-        "tostatus": false,
-        "complete": "false",
-        "statusVal": "",
-        "statusType": "auto",
-        "x": 660,
-        "y": 520,
-        "wires": []
-    },
-    {
         "id": "aa7f5385c333d828",
         "type": "ui_chart",
         "z": "cfeb8ab60af3ca32",
@@ -587,22 +464,6 @@
         "wires": [
             []
         ]
-    },
-    {
-        "id": "21d86709d49aaf4e",
-        "type": "debug",
-        "z": "cfeb8ab60af3ca32",
-        "name": "debug 8",
-        "active": true,
-        "tosidebar": true,
-        "console": false,
-        "tostatus": false,
-        "complete": "false",
-        "statusVal": "",
-        "statusType": "auto",
-        "x": 620,
-        "y": 640,
-        "wires": []
     },
     {
         "id": "1a6bc08edfeecc33",
@@ -691,22 +552,6 @@
         "wires": [
             []
         ]
-    },
-    {
-        "id": "60074f205d921df0",
-        "type": "debug",
-        "z": "cfeb8ab60af3ca32",
-        "name": "debug 9",
-        "active": true,
-        "tosidebar": true,
-        "console": false,
-        "tostatus": false,
-        "complete": "false",
-        "statusVal": "",
-        "statusType": "auto",
-        "x": 180,
-        "y": 40,
-        "wires": []
     },
     {
         "id": "4ba54526b2d74a4c",

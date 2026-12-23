@@ -15,7 +15,6 @@ TOPIC = "D1546661/aita/esp32"
 USER = os.getenv("MQTT_USER")
 PASSWORD = os.getenv("MQTT_PASS")
 
-
 def on_message(client, userdata, msg):
     """接收 MQTT 資料並儲存。"""
 
@@ -43,19 +42,32 @@ def on_message(client, userdata, msg):
         print("資料錯誤：", e)
 
 
+def on_connect(client, userdata, flags, reason_code, properties):
+    """連線成功後，訂閱板子的感測資料。"""
+    if reason_code == 0:
+        client.subscribe(TOPIC)
+        print("已訂閱：", TOPIC)
+    else:
+        print("連線失敗：", reason_code)
+
+
 def receive_data(seconds):
     """在指定時間內接收 MQTT 資料。"""
 
     client = mqtt.Client(
-        mqtt.CallbackAPIVersion.VERSION2
+        mqtt.CallbackAPIVersion.VERSION2,
+        client_id="D1546661_pc",
+        protocol=mqtt.MQTTv311
     )
 
-    client.username_pw_set(USER, PASSWORD)
+    if USER:
+        client.username_pw_set(USER, PASSWORD)
     client.on_message = on_message
+
+    client.on_connect = on_connect
 
     try:
         client.connect(BROKER, PORT, 60)
-        client.subscribe(TOPIC)
 
         print("開始接收資料...")
 
@@ -65,7 +77,8 @@ def receive_data(seconds):
             result = client.loop(timeout=1)
 
             if result != mqtt.MQTT_ERR_SUCCESS:
-                print("MQTT 連線中斷")
+                print("錯誤代碼：", result)
+                print("錯誤原因：", mqtt.error_string(result))
                 return False
 
         return True
@@ -105,6 +118,7 @@ def show_statistics(records):
 
 
 def main():
+    """顯示選單，依照輸入接收或查詢資料。"""
 
     while True:
 

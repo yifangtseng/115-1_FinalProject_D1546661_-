@@ -11,13 +11,7 @@ from umqtt.simple import MQTTClient
 # ---- MQTT Settings ----
 STUDENT_ID = "D1546661"
 
-WIFI_SSID = "meiziii"
-WIFI_PASS = "JULHaha123rd"
-
-MQTT_BROKER = "mqtt.clearsky.idv.tw"
-MQTT_PORT = 1883
-MQTT_USER = b"aita"
-MQTT_PASS = b"AITAb109"
+from wifi_config import WIFI_SSID, WIFI_PASS, MQTT_BROKER, MQTT_PORT, MQTT_USER, MQTT_PASS
 
 CLIENT_ID = STUDENT_ID.encode()
 
@@ -89,50 +83,18 @@ def mqtt_connect():
 
 
 def mqtt_callback(topic, msg):
-    """接收 MQTT 訊息並修改警告門檻"""
-
-    global CO2_LIMIT
-    global TEMP_LIMIT
-    global HUM_LIMIT
+    """收到 {"water": 40} 時，更新低水位提醒門檻。"""
     global WATER_LIMIT
-
-    print("Received:", msg)
-
     try:
         data = json.loads(msg.decode())
-
-        if "co2" in data:
-            value = int(data["co2"])
-
-            if 400 <= value <= 5000:
-                CO2_LIMIT = value
-
-        if "temp" in data:
-            value = float(data["temp"])
-
-            if 0 <= value <= 50:
-                TEMP_LIMIT = value
-
-        if "hum" in data:
-            value = float(data["hum"])
-
-            if 0 <= value <= 100:
-                HUM_LIMIT = value
-
-        if "water" in data:
-            value = float(data["water"])
-
-            if 0 <= value <= 100:
-                WATER_LIMIT = value
-
-        print("門檻更新完成")
-        print("CO2:", CO2_LIMIT)
-        print("Temp:", TEMP_LIMIT)
-        print("Hum:", HUM_LIMIT)
-        print("Water:", WATER_LIMIT)
-
-    except Exception as e:
-        print("控制訊息錯誤:", e)
+        value = float(data["water"])
+        if 0 <= value <= 100:
+            WATER_LIMIT = value
+            print("水位門檻：", value)
+        else:
+            print("水位門檻必須介於 0 到 100")
+    except (ValueError, KeyError, TypeError) as error:
+        print("水位指令錯誤：", error)
 
 
 def set_led(r, g, b):
@@ -217,8 +179,15 @@ def main():
     # 1. 初始化 SCD41
     time.sleep(1)
 
-    scd.stop_periodic_measurement()
-    scd.start_periodic_measurement()
+    while True:
+        try:
+            scd.stop_periodic_measurement()
+            scd.start_periodic_measurement()
+            break
+        except OSError as error:
+            update_led("error")
+            print("SCD41 初始化失敗，5 秒後重試", error)
+            time.sleep(5)
 
     # 2. 初始化 MQTT
     client = None
@@ -226,60 +195,24 @@ def main():
     print("PetCare 系統啟動")
     time.sleep(5)
 
-    last_publish = time.ticks_ms()
-
     while True:
-
-        # 3. 讀取感測器
         try:
             data = read_sensors()
-
             if data is not None:
-
-                status = check_status(data)
-
-                data["status"] = status
-
-                update_led(status)
-
-                print("Sensor:", data)
-
-        except Exception as e:
-            print("Sensor error:", e)
+                data["status"] = check_status(data)
+                update_led(data["status"])
+        except Exception as error:
+            print("感測器讀取失敗：", error)
+            data = {"status": "error"}
             update_led("error")
-            data = None
 
-        # 4. MQTT 連線及接收訊息
         try:
             if client is None:
                 wifi_connect()
                 client = mqtt_connect()
-
             client.check_msg()
-
-            # 5. 發布感測資料
             if data is not None:
-
-                elapsed = time.ticks_diff(
-                    time.ticks_ms(),
-                    last_publish
-                )
-
-                if elapsed >= INTERVAL * 1000:
-
-                    payload = json.dumps(data)
-
-                    client.publish(
-                        TOPIC,
-                        payload.encode(),
-                        retain=False,
-                        qos=0
-                    )
-
-                    print("Published:", payload)
-
-                    last_publish = time.ticks_ms()
-
+                client.publish(TOPIC, json.dumps(data).encode())
         except Exception as e:
             print("MQTT error:", e)
 
@@ -292,9 +225,8 @@ def main():
             client = None
 
             print("等待重新連線...")
-            time.sleep(5)
 
-        time.sleep(1)
+        time.sleep(INTERVAL)
 
 
 if __name__ == "__main__":
